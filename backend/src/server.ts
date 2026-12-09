@@ -4,6 +4,7 @@ import dotenv from "dotenv";
 import vectorRoutes from "./routes/vector.routes.js";
 import { ZodError } from "zod";
 import type { ErrorRequestHandler } from "express";
+import embeddingRoutes from "./routes/embedding.routes.js";
 
 import {
     initializeCollections
@@ -20,8 +21,9 @@ app.use(cors({
 app.use(express.json());
 
 app.use("/api/vectors", vectorRoutes);
+app.use("/api/embeddings", embeddingRoutes);
 
-const PORT = Number(process.env.PORT) || 5000;
+const PORT = Number(process.env.PORT) || 3000;
 
 app.get("/", (req, res) => {
     res.json({
