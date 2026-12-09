@@ -1,0 +1,50 @@
+# Dependencies
+node_modules/
+
+# Environment variables
+.env
+.env.*
+!.env.example
+
+# Build outputs
+dist/
+dist-ssr/
+build/
+*.tsbuildinfo
+
+# Logs
+logs/
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# Testing & coverage
+coverage/
+.nyc_output/
+
+# Cache & temporary files
+.cache/
+.tmp/
+temp/
+tmp/
+
+# IDE & editor files
+.vscode/*
+!.vscode/extensions.json
+.idea/
+*.swp
+*.swo
+*.local
+
+# OS files
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Local AI models, vector DB & Docker data volumes
+models/
+qdrant_storage/
+ollama_data/
+data/
