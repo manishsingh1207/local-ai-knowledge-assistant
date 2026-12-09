@@ -5,6 +5,7 @@ import vectorRoutes from "./routes/vector.routes.js";
 import { ZodError } from "zod";
 import type { ErrorRequestHandler } from "express";
 import embeddingRoutes from "./routes/embedding.routes.js";
+import knowledgeRoutes from "./routes/knowledge.routes.js";
 
 import {
     initializeCollections
@@ -19,9 +20,9 @@ app.use(cors({
 }));
 
 app.use(express.json());
-
 app.use("/api/vectors", vectorRoutes);
 app.use("/api/embeddings", embeddingRoutes);
+app.use("/api/knowledge", knowledgeRoutes);
 
 const PORT = Number(process.env.PORT) || 3000;
 
