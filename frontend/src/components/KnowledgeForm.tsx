@@ -64,7 +64,7 @@ export default function KnowledgeForm({ onAdded }: Props) {
                         className="field"
                         value={title}
                         onChange={e => setTitle(e.target.value)}
-                        placeholder="e.g. Laravel Queues"
+                        placeholder="e.g. How to set up a RAG Pipeline"
                         maxLength={200}
                         required
                     />
