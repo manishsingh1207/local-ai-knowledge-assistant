@@ -1,16 +1,18 @@
 import { useState } from "react";
 import type { FormEvent, KeyboardEvent } from "react";
 
-import { Search, Send, LoaderCircle, Clock } from "lucide-react";
+import { Search, Send, LoaderCircle, Clock, Info } from "lucide-react";
 
 import { askQuestion, searchKnowledge } from "../services/api";
 import type { RagResponse, SearchResult } from "../types";
+import ModeInfo from "./ModeInfo";
 import SourceCard from "./SourceCard";
 
 type Mode = "rag" | "search";
 
 export default function ChatBox() {
     const [mode, setMode] = useState<Mode>("rag");
+    const [infoMode, setInfoMode] = useState<Mode | null>(null);
 
     const [question, setQuestion] = useState("");
     const [category, setCategory] = useState("");
@@ -95,25 +97,59 @@ export default function ChatBox() {
                     Query Workspace
                 </h2>
 
-                <div className="flex bg-zinc-100 border border-zinc-200/80 rounded-md p-0.5 w-full sm:w-auto">
-                    <button
-                        type="button"
-                        disabled={loading}
-                        onClick={() => changeMode("rag")}
-                        className={`mode-btn ${mode === "rag" ? "active-mode" : ""}`}
+                <div className="flex gap-1 bg-zinc-100 border border-zinc-200/80 rounded-md p-0.5 w-full sm:w-auto">
+                    <div
+                        className={`flex-1 sm:flex-initial flex items-center rounded transition-colors ${
+                            mode === "rag"
+                                ? "bg-white text-zinc-900 shadow-xs border border-zinc-200/80"
+                                : "text-zinc-600 hover:text-zinc-900"
+                        }`}
                     >
-                        RAG Answer
-                    </button>
+                        <button
+                            type="button"
+                            disabled={loading}
+                            onClick={() => changeMode("rag")}
+                            className="flex-1 flex items-center justify-center gap-1.5 pl-3 pr-1.5 py-1.5 text-xs font-medium disabled:opacity-45"
+                        >
+                            RAG Assistant
+                        </button>
+                        <button
+                            type="button"
+                            onClick={() => setInfoMode("rag")}
+                            title="Learn about RAG Assistant"
+                            aria-label="Information about RAG Assistant"
+                            className="p-1.5 mr-0.5 rounded text-zinc-400 hover:text-zinc-800 hover:bg-zinc-100 transition-colors"
+                        >
+                            <Info size={14} />
+                        </button>
+                    </div>
 
-                    <button
-                        type="button"
-                        disabled={loading}
-                        onClick={() => changeMode("search")}
-                        className={`mode-btn ${mode === "search" ? "active-mode" : ""}`}
+                    <div
+                        className={`flex-1 sm:flex-initial flex items-center rounded transition-colors ${
+                            mode === "search"
+                                ? "bg-white text-zinc-900 shadow-xs border border-zinc-200/80"
+                                : "text-zinc-600 hover:text-zinc-900"
+                        }`}
                     >
-                        <Search size={13} />
-                        Vector Search
-                    </button>
+                        <button
+                            type="button"
+                            disabled={loading}
+                            onClick={() => changeMode("search")}
+                            className="flex-1 flex items-center justify-center gap-1.5 pl-3 pr-1.5 py-1.5 text-xs font-medium disabled:opacity-45"
+                        >
+                            <Search size={13} />
+                            Semantic Search
+                        </button>
+                        <button
+                            type="button"
+                            onClick={() => setInfoMode("search")}
+                            title="Learn about Semantic Search"
+                            aria-label="Information about Semantic Search"
+                            className="p-1.5 mr-0.5 rounded text-zinc-400 hover:text-zinc-800 hover:bg-zinc-100 transition-colors"
+                        >
+                            <Info size={14} />
+                        </button>
+                    </div>
                 </div>
             </div>
 
@@ -153,7 +189,10 @@ export default function ChatBox() {
                 </div>
 
                 <div>
-                    <label className="field-label flex justify-between" htmlFor="score-threshold">
+                    <label
+                        className="field-label flex justify-between"
+                        htmlFor="score-threshold"
+                    >
                         <span>Min Similarity</span>
                         <span className="font-mono tabular-nums text-zinc-900">
                             {threshold.toFixed(2)}
@@ -263,12 +302,8 @@ export default function ChatBox() {
 
                     {answer.usage && (
                         <div className="flex flex-wrap gap-4 border-t border-zinc-200/80 pt-2.5 mt-3 text-xs font-mono text-zinc-500 tabular-nums">
-                            <span>
-                                in: {answer.usage.inputTokens ?? 0} tok
-                            </span>
-                            <span>
-                                out: {answer.usage.outputTokens ?? 0} tok
-                            </span>
+                            <span>in: {answer.usage.inputTokens ?? 0} tok</span>
+                            <span>out: {answer.usage.outputTokens ?? 0} tok</span>
                         </div>
                     )}
                 </div>
@@ -302,6 +337,14 @@ export default function ChatBox() {
                         </div>
                     )}
                 </div>
+            )}
+
+            {/* Mode Information Modal */}
+            {infoMode !== null && (
+                <ModeInfo
+                    mode={infoMode}
+                    onClose={() => setInfoMode(null)}
+                />
             )}
         </section>
     );
