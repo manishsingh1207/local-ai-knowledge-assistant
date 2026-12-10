@@ -7,7 +7,10 @@
     "test": "echo \"Error: no test specified\" && exit 1",
     "dev": "tsx watch src/server.ts",
     "build": "tsc",
-    "start": "node dist/server.js"
+    "start": "node dist/server.js",
+    "mcp:server": "tsx src/mcp/server.ts",
+    "mcp:client": "tsx src/mcp/client.ts",
+    "mcp:inspect": "npx -y @modelcontextprotocol/inspector node dist/mcp/server.js"
   },
   "keywords": [],
   "author": "",
