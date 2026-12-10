@@ -48,3 +48,6 @@ models/
 qdrant_storage/
 ollama_data/
 data/
+
+# Documentation
+docs/
