@@ -7,6 +7,7 @@ import type { ErrorRequestHandler } from "express";
 import embeddingRoutes from "./routes/embedding.routes.js";
 import knowledgeRoutes from "./routes/knowledge.routes.js";
 import searchRoutes from "./routes/search.routes.js";
+import chatRoutes from "./routes/chat.routes.js";
 
 import {
     initializeCollections
@@ -25,6 +26,7 @@ app.use("/api/vectors", vectorRoutes);
 app.use("/api/embeddings", embeddingRoutes);
 app.use("/api/knowledge", knowledgeRoutes);
 app.use("/api/search", searchRoutes);
+app.use("/api/ask", chatRoutes);
 
 const PORT = Number(process.env.PORT) || 3000;
 
