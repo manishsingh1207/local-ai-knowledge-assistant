@@ -1,292 +1,184 @@
 import { useEffect, useState } from "react";
 
-import {
-    Database,
-    Files,
-    Network,
-    Binary,
-    RefreshCw
-} from "lucide-react";
-
 import Header from "./components/Header";
 import KnowledgeForm from "./components/KnowledgeForm";
 import KnowledgeList from "./components/KnowledgeList";
 import ChatBox from "./components/ChatBox";
 
-import {
-    checkHealth,
-    getKnowledge
-} from "./services/api";
-
+import { checkHealth, getKnowledge } from "./services/api";
 import type { KnowledgePoint } from "./types";
 
+const MCP_TOOLS = [
+    { name: "add_knowledge", desc: "Chunk & embed document" },
+    { name: "list_knowledge", desc: "Inspect stored points" },
+    { name: "search_knowledge", desc: "Vector similarity search" },
+    { name: "ask_question", desc: "Context-grounded RAG" }
+];
+
 export default function App() {
-
-    const [points, setPoints] =
-        useState<KnowledgePoint[]>([]);
-
+    const [points, setPoints] = useState<KnowledgePoint[]>([]);
     const [connected, setConnected] = useState(false);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState("");
 
-    async function loadData() {
-
-        setLoading(true);
-        setError("");
-
+    async function fetchAll() {
         try {
-
             await checkHealth();
-
             setConnected(true);
-
         } catch {
-
             setConnected(false);
-            setError("Cannot connect to the backend API.");
+            setError("Cannot connect to the backend API. Make sure the local server is running.");
             setLoading(false);
             return;
         }
 
         try {
-
             const result = await getKnowledge();
-
             setPoints(result.data.points);
-
         } catch (err) {
-
             setError(
                 err instanceof Error
                     ? err.message
                     : "Unable to load knowledge"
             );
-
         } finally {
             setLoading(false);
         }
     }
 
+    function loadData() {
+        setLoading(true);
+        setError("");
+        void fetchAll();
+    }
+
     useEffect(() => {
+        let cancelled = false;
 
-        void loadData();
+        async function init() {
+            try {
+                await checkHealth();
+                if (!cancelled) setConnected(true);
+            } catch {
+                if (!cancelled) {
+                    setConnected(false);
+                    setError("Cannot connect to the backend API. Make sure the local server is running.");
+                    setLoading(false);
+                }
+                return;
+            }
 
+            try {
+                const result = await getKnowledge();
+                if (!cancelled) setPoints(result.data.points);
+            } catch (err) {
+                if (!cancelled) {
+                    setError(
+                        err instanceof Error
+                            ? err.message
+                            : "Unable to load knowledge"
+                    );
+                }
+            } finally {
+                if (!cancelled) setLoading(false);
+            }
+        }
+
+        void init();
+
+        return () => {
+            cancelled = true;
+        };
     }, []);
 
     const documentCount = new Set(
-        points.map(point =>
-            point.payload.documentId
-        )
+        points.map(point => point.payload.documentId)
     ).size;
 
     const stats = [
-        {
-            label: "Documents Loaded",
-            value: documentCount,
-            icon: Files
-        },
-        {
-            label: "Vector Points Loaded",
-            value: points.length,
-            icon: Database
-        },
-        {
-            label: "Vector Dimensions",
-            value: 768,
-            icon: Binary
-        },
-        {
-            label: "Configured MCP Tools",
-            value: 4,
-            icon: Network
-        }
+        { label: "Documents", value: documentCount },
+        { label: "Vector Chunks", value: points.length },
+        { label: "Dimensions", value: 768 },
+        { label: "MCP Tools", value: MCP_TOOLS.length }
     ];
 
     return (
-        <div className="min-h-screen bg-slate-100">
+        <div className="min-h-screen bg-[#f6f6f4] flex flex-col">
+            <Header
+                connected={connected}
+                loading={loading}
+                onRefresh={() => void loadData()}
+            />
 
-            <Header connected={connected} />
-
-            <main className="max-w-7xl mx-auto
-                px-4 sm:px-6 py-8">
-
-                <div className="flex flex-wrap
-                    items-center justify-between
-                    gap-3 mb-6">
-
-                    <div>
-
-                        <h2 className="text-2xl font-bold
-                            text-slate-900">
-
-                            AI Engineering Dashboard
-
-                        </h2>
-
-                        <p className="text-sm text-slate-500 mt-1">
-
-                            Explore embeddings, vector search,
-                            RAG and MCP locally.
-
-                        </p>
-
-                    </div>
-
-                    <button
-                        onClick={() => void loadData()}
-                        disabled={loading}
-                        className="secondary-btn"
-                    >
-
-                        <RefreshCw
-                            size={16}
-                            className={
-                                loading ? "animate-spin" : ""
-                            }
-                        />
-
-                        Refresh
-
-                    </button>
-
-                </div>
-
+            <main className="max-w-6xl w-full mx-auto px-4 sm:px-6 py-6 flex-1">
                 {error && (
-                    <div className="bg-red-50 border
-                        border-red-200 text-red-700
-                        rounded-xl p-4 mb-6">
-
+                    <div className="bg-red-50 border border-red-200 text-red-800 rounded-md px-4 py-3 text-sm mb-5">
                         {error}
-
                     </div>
                 )}
 
-                {/* Dashboard statistics */}
-
-                <div className="grid grid-cols-2
-                    lg:grid-cols-4 gap-4 mb-6">
-
-                    {stats.map(stat => {
-
-                        const Icon = stat.icon;
-
-                        return (
-                            <div
-                                key={stat.label}
-                                className="panel"
-                            >
-
-                                <Icon
-                                    size={24}
-                                    className="text-indigo-600 mb-3"
-                                />
-
-                                <p className="text-3xl font-bold
-                                    text-slate-900">
-
-                                    {stat.value}
-
-                                </p>
-
-                                <p className="text-sm
-                                    text-slate-500 mt-1">
-
-                                    {stat.label}
-
-                                </p>
-
-                            </div>
-                        );
-                    })}
-
+                {/* Compact status strip */}
+                <div className="grid grid-cols-2 sm:grid-cols-4 bg-white border border-zinc-200 rounded-lg divide-y sm:divide-y-0 sm:divide-x divide-zinc-200 mb-6">
+                    {stats.map(stat => (
+                        <div key={stat.label} className="px-4 py-3">
+                            <p className="text-xs text-zinc-500">
+                                {stat.label}
+                            </p>
+                            <p className="text-lg font-semibold text-zinc-900 tabular-nums mt-0.5">
+                                {stat.value}
+                            </p>
+                        </div>
+                    ))}
                 </div>
 
-                {/* Main dashboard */}
-
-                <div className="grid grid-cols-1
-                    lg:grid-cols-3 gap-6 items-start">
-
-                    <div className="space-y-6">
-
-                        <KnowledgeForm
-                            onAdded={() => void loadData()}
-                        />
-
+                {/* Main workspace */}
+                <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+                    <div className="lg:col-span-5 space-y-6">
+                        <KnowledgeForm onAdded={() => void loadData()} />
                         <KnowledgeList
                             points={points}
                             onDeleted={() => void loadData()}
                         />
-
                     </div>
 
-                    <div className="lg:col-span-2">
-
+                    <div className="lg:col-span-7">
                         <ChatBox />
-
                     </div>
-
                 </div>
 
-                {/* MCP information */}
-
+                {/* MCP tools reference */}
                 <section className="panel mt-6">
-
-                    <h2 className="section-title">
-
-                        <Network size={22} />
-
-                        MCP Server Capabilities
-
-                    </h2>
-
-                    <p className="text-sm text-slate-600 mb-4">
-
-                        These tools are exposed by our independent
-                        MCP server using STDIO transport.
-
-                        Test them with MCP Inspector or the
-                        TypeScript MCP client.
-
-                    </p>
-
-                    <div className="grid grid-cols-1
-                        sm:grid-cols-2 lg:grid-cols-4 gap-3">
-
-                        {[
-                            "add_knowledge",
-                            "list_knowledge",
-                            "search_knowledge",
-                            "ask_question"
-                        ].map(tool => (
-
-                            <div
-                                key={tool}
-                                className="bg-slate-50 border
-                                    border-slate-200 rounded-lg
-                                    p-3 font-mono text-sm
-                                    break-all"
-                            >
-
-                                {tool}
-
-                            </div>
-
-                        ))}
-
+                    <div className="flex flex-wrap items-baseline justify-between gap-2 mb-3">
+                        <h2 className="text-sm font-semibold text-zinc-900">
+                            MCP Server Tools
+                        </h2>
+                        <span className="text-xs text-zinc-500">
+                            Exposed over STDIO transport for MCP Inspector or TypeScript clients
+                        </span>
                     </div>
 
+                    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5">
+                        {MCP_TOOLS.map(tool => (
+                            <div
+                                key={tool.name}
+                                className="bg-zinc-50 border border-zinc-200/90 rounded-md px-3 py-2.5"
+                            >
+                                <p className="font-mono text-xs font-medium text-zinc-900 break-all">
+                                    {tool.name}
+                                </p>
+                                <p className="text-xs text-zinc-500 mt-0.5">
+                                    {tool.desc}
+                                </p>
+                            </div>
+                        ))}
+                    </div>
                 </section>
-
-                <footer className="text-center text-xs
-                    text-slate-500 mt-8">
-
-                    Local AI Knowledge Assistant —
-                    React, TypeScript, Express,
-                    Ollama, Qdrant and MCP
-
-                </footer>
-
             </main>
+
+            <footer className="max-w-6xl w-full mx-auto px-4 sm:px-6 py-4 text-xs text-zinc-400 flex flex-wrap items-center justify-between gap-2 border-t border-zinc-200/70">
+                <span>Local AI Knowledge Assistant</span>
+                <span>React · TypeScript · Express · Ollama · Qdrant · MCP</span>
+            </footer>
         </div>
     );
 }
