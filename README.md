@@ -210,11 +210,11 @@ local-ai-knowledge-assistant/
 
 This is a learning prototype, not a production-secured application. It uses word-based chunking, synchronous ingestion, dense-only retrieval, a small local model, first-page listing and non-streaming single-turn responses. Returned sources are retrieved evidence, not independently verified citations. Similarity scores are not correctness probabilities. MCP tool selection is explicit rather than autonomous. Future work includes authentication, tenant filtering, pagination, hybrid search, reranking, evaluation, streaming and remote MCP with appropriate access controls.
 
-## Documentation
+<!-- ## Documentation
 
 - [Technical project documentation](docs/PROJECT_DOCUMENTATION.md)
 - [Project-specific interview questions and answers](docs/INTERVIEW_QA.md)
-- [Resume descriptions and interview pitch](docs/RESUME_DESCRIPTION.md)
+- [Resume descriptions and interview pitch](docs/RESUME_DESCRIPTION.md) -->
 
 ## Author
 
