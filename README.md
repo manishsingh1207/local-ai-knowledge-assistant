@@ -70,7 +70,7 @@ npm ci
 Create `backend/.env`:
 
 ```dotenv
-PORT=5000
+PORT=3000
 QDRANT_URL=http://localhost:6333
 QDRANT_COLLECTION=knowledge_base
 OLLAMA_URL=http://localhost:11434
