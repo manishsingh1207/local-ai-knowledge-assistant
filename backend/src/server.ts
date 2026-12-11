@@ -9,17 +9,17 @@ import knowledgeRoutes from "./routes/knowledge.routes.js";
 import searchRoutes from "./routes/search.routes.js";
 import chatRoutes from "./routes/chat.routes.js";
 
-import {
-    initializeCollections
-} from "./services/vector.service.js";
+import { initializeCollections } from "./services/vector.service.js";
 
 dotenv.config();
 
 const app = express();
 
-app.use(cors({
-    origin: "http://localhost:5173"
-}));
+app.use(
+  cors({
+    origin: "http://localhost:5173",
+  }),
+);
 
 app.use(express.json());
 app.use("/api/vectors", vectorRoutes);
@@ -31,55 +31,52 @@ app.use("/api/ask", chatRoutes);
 const PORT = Number(process.env.PORT) || 3000;
 
 app.get("/", (req, res) => {
-    res.json({
-        success: true,
-        message: "Local AI Knowledge Assistant API"
-    });
+  res.json({
+    success: true,
+    message: "Local AI Knowledge Assistant API",
+  });
 });
 
 app.get("/api/health", (req, res) => {
-    res.json({
-        status: "healthy",
-        timestamp: new Date().toISOString()
-    });
+  res.json({
+    status: "healthy",
+    timestamp: new Date().toISOString(),
+  });
 });
 
 async function startServer() {
-    try {
-        await initializeCollections();
+  try {
+    await initializeCollections();
 
-        app.listen(PORT, "127.0.0.1", () => {
-            console.log(
-                `Server running at http://localhost:${PORT}`
-            );
-        });
+    const HOST = process.env.HOST || "127.0.0.1";
 
-    } catch (error) {
-        console.error("Server startup failed:", error);
-        process.exit(1);
-    }
+    app.listen(PORT, HOST, () => {
+      console.log(`Server running at http://${HOST}:${PORT}`);
+    });
+  } catch (error) {
+    console.error("Server startup failed:", error);
+    process.exit(1);
+  }
 }
 
 startServer();
 
-const errorHandler: ErrorRequestHandler = (
-    error, req, res, next
-) => {
-    if (error instanceof ZodError) {
-        res.status(400).json({
-            success: false,
-            message: "Invalid input",
-            errors: error.issues
-        });
-        return;
-    }
-
-    console.error(error);
-
-    res.status(500).json({
-        success: false,
-        message: "Vector database operation failed"
+const errorHandler: ErrorRequestHandler = (error, req, res, next) => {
+  if (error instanceof ZodError) {
+    res.status(400).json({
+      success: false,
+      message: "Invalid input",
+      errors: error.issues,
     });
+    return;
+  }
+
+  console.error(error);
+
+  res.status(500).json({
+    success: false,
+    message: "Vector database operation failed",
+  });
 };
 
 app.use(errorHandler);
