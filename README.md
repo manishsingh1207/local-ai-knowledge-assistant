@@ -203,10 +203,6 @@ local-ai-knowledge-assistant/
 │   │   ├── App.tsx
 │   │   └── index.css
 │   └── package.json
-├── docs/
-│   ├── PROJECT_DOCUMENTATION.md
-│   ├── INTERVIEW_QA.md
-│   └── RESUME_DESCRIPTION.md
 └── README.md
 ```
 
